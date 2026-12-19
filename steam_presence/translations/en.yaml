@@ -1,0 +1,26 @@
+configuration:
+  persona_state:
+    name: Your status
+    description: >-
+      The status this headless session shows to your friends. "invisible" keeps
+      you looking exactly as your real Steam client does.
+  friends:
+    name: Only these friends
+    description: >-
+      Optional list of SteamID64s (e.g. 76561197960287930). Leave empty to
+      track every friend.
+  topic_prefix:
+    name: MQTT topic prefix
+  discovery_prefix:
+    name: Home Assistant discovery prefix
+  log_level:
+    name: Log level
+  mqtt_host:
+    name: MQTT host override
+    description: Leave empty to use the Mosquitto add-on automatically.
+  mqtt_port:
+    name: MQTT port override
+  mqtt_username:
+    name: MQTT username override
+  mqtt_password:
+    name: MQTT password override
