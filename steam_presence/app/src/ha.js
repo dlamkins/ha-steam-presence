@@ -211,7 +211,7 @@ class HomeAssistantPublisher {
 					value_template: '{{ value_json.status }}',
 					json_attributes_topic: stateTopic,
 					json_attributes_template:
-						'{{ {"steam_id": value_json.steam_id, "persona_name": value_json.persona_name, "nickname": value_json.nickname, "avatar": value_json.avatar, "profile_url": value_json.profile_url, "last_online": value_json.last_online} | tojson }}',
+						'{{ {"steam_id": value_json.steam_id, "persona_name": value_json.persona_name, "nickname": value_json.nickname, "avatar": value_json.avatar, "profile_url": value_json.profile_url, "last_online": value_json.last_online, "sessions": value_json.sessions} | tojson }}',
 					...(rec.avatar ? { entity_picture: rec.avatar } : { icon: 'mdi:account' }),
 				},
 				[`steam_${id}_game`]: {

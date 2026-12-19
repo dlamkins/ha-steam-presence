@@ -1,5 +1,5 @@
 name: Steam Friends Presence
-version: "0.1.0"
+version: "0.1.1"
 slug: steam_presence
 description: Real-time Steam friend status and games over MQTT, using a headless Steam client instead of the rate-limited Web API.
 url: https://github.com/dlamkins/ha-steam-presence

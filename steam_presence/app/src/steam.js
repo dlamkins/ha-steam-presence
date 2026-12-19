@@ -280,6 +280,39 @@ class SteamPresence extends EventEmitter {
 		const prev = this.friends.get(id);
 		const nickname = this.client.myNicknames?.[id] || null;
 		const personaName = p.player_name || prev?.persona_name || id;
+
+		log.debug(
+			`persona ${prev?.name || personaName} (${id}):`,
+			JSON.stringify({
+				persona_state: p.persona_state,
+				game_played_app_id: p.game_played_app_id,
+				gameid: p.gameid,
+				game_name: p.game_name,
+				sessions: p.online_session_instances,
+				flags: p.persona_state_flags,
+				rich_presence: (p.rich_presence || []).map((kv) => `${kv.key}=${kv.value}`),
+			})
+		);
+
+		// Steam often sends partial updates; steam-user fills gaps from its cache, but that
+		// cache is wiped on every reconnect. A field that is still null means "unknown", so
+		// keep what we last knew instead of treating it as offline / not playing.
+		const gameKnown = p.game_played_app_id != null || p.gameid != null || p.game_name != null;
+		if (prev && !gameKnown) {
+			const record = {
+				...prev,
+				name: nickname || personaName,
+				persona_name: personaName,
+				nickname,
+				status: p.persona_state != null ? STATUS_NAMES[p.persona_state] || 'offline' : prev.status,
+				sessions: p.online_session_instances ?? prev.sessions,
+				last_online: toIso(p.last_seen_online) || prev.last_online,
+			};
+			this.friends.set(id, record);
+			this.emit('friend', record, prev);
+			return;
+		}
+
 		const appId = Number(p.game_played_app_id || 0);
 		const nonSteamName = p.game_name || null;
 		const inGame = appId > 0 || !!nonSteamName || String(p.gameid ?? '0') !== '0';
@@ -299,7 +332,8 @@ class SteamPresence extends EventEmitter {
 			name: nickname || personaName,
 			persona_name: personaName,
 			nickname,
-			status: STATUS_NAMES[p.persona_state] || 'offline',
+			status: p.persona_state != null ? STATUS_NAMES[p.persona_state] || 'offline' : prev?.status || 'offline',
+			sessions: p.online_session_instances ?? prev?.sessions ?? null,
 			playing: !!inGame,
 			game: null,
 			app_id: appId || null,
@@ -311,6 +345,12 @@ class SteamPresence extends EventEmitter {
 			profile_url: `https://steamcommunity.com/profiles/${id}`,
 			last_online: toIso(p.last_seen_online) || prev?.last_online || null,
 		};
+
+		// A same-game update without rich presence keeps the last known rich presence.
+		if (inGame && prev?.playing && prev.app_id === record.app_id && !Object.keys(rpKv).length) {
+			record.rich_presence = prev.rich_presence;
+			record.rich_presence_raw = prev.rich_presence_raw;
+		}
 
 		if (inGame) {
 			record.game = nonSteamName || (appId ? this.appNames.get(String(appId)) : null) || (appId ? `App ${appId}` : 'Unknown game');
